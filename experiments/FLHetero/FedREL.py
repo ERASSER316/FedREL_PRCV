@@ -66,7 +66,7 @@ def train(data_name: str, data_path: str, classes_per_node: int, num_nodes: int,
           steps: int, epochs: int, optim: str, lr: float, inner_lr: float,
           embed_lr: float, wd: float, inner_wd: float, embed_dim: int, hyper_hid: int,
           n_hidden: int, n_kernels: int, bs: int, device, eval_every: int, save_path: Path,
-          seed: int, LowProb: float, model_name: str, share_head: bool, sync_scope: str) -> None:
+          seed: int, LowProb: float, model_name: str) -> None:
 
     num_classes, input_size = get_dataset_config(data_name)
     logging.info(f"Dataset config: {data_name}, num_classes={num_classes}, input_size={input_size}x{input_size}")
@@ -120,12 +120,7 @@ def train(data_name: str, data_path: str, classes_per_node: int, num_nodes: int,
         PM_large_acc[i] = 0
         PM_large[i] = copy.deepcopy(net_set[i % len(net_set)].state_dict())
 
-    # model_name controls forward structure, while sync_scope controls FL upload/download scope.
-    server_fused = build_fused_state_dict(
-        build_federated_view(
-            net_set[0], model_name=model_name, share_head=share_head, sync_scope=sync_scope
-        )
-    )
+    server_fused = build_fused_state_dict(build_federated_view(net_set[0], model_name=model_name))
     def _fused_to_device(fused_sd: dict, device):
         return {k: (v.to(device, non_blocking=True) if torch.is_tensor(v) else v) for k, v in fused_sd.items()}
 
@@ -154,7 +149,7 @@ def train(data_name: str, data_path: str, classes_per_node: int, num_nodes: int,
                 
                 if fused_on_dev is not None:
                     load_fused_weights_into_heteros(
-                        build_federated_view(net_large, model_name=model_name, share_head=share_head, sync_scope=sync_scope),
+                        build_federated_view(net_large, model_name=model_name),
                         fused_on_dev,
                     )
 
@@ -180,10 +175,8 @@ def train(data_name: str, data_path: str, classes_per_node: int, num_nodes: int,
                 PM_large[node_id] = copy.deepcopy(net_large.state_dict())
                 net_large.eval()
                 # collect local NN parameters
-                # In ablations, raw backbone layers remain homogeneous and must be synchronized
-                # alongside FedREL blocks to keep upload scope fair and semantically consistent.
                 fed_states[node_id] = build_fused_state_dict(
-                    build_federated_view(net_large, model_name=model_name, share_head=share_head, sync_scope=sync_scope)
+                    build_federated_view(net_large, model_name=model_name)
                 )
                 # evaluate trained local model
                 _, trained_acc = test_acc_large_single(net_large, nodes.test_loaders[node_id], criteria)
@@ -287,16 +280,8 @@ if __name__ == '__main__':
         "--model-name",
         type=str,
         default="CNN_1_REL",
-        choices=["CNN_1", "CNN_1_REL", "CNN_1_REL_onlyLinear", "CNN_1_REL_onlyConv"],
-        help="FedREL architecture/ablation to run; all clients in one run must use the same model.",
-    )
-    parser.add_argument("--share-head", type=str2bool, default=True, help="whether to include fc3 in federated sharing scope")
-    parser.add_argument(
-        "--sync-scope",
-        type=str,
-        default="full_homo",
-        choices=["full_homo", "block_only", "head_only"],
-        help="Federated synchronization scope for ablation models.",
+        choices=["CNN_1", "CNN_1_REL"],
+        help="FedREL architecture to run; all clients in one run must use the same model.",
     )
     #############################
     #       General args        #
@@ -347,6 +332,4 @@ if __name__ == '__main__':
         seed=args.seed,
         LowProb=args.LowProb,
         model_name=args.model_name,
-        share_head=args.share_head,
-        sync_scope=args.sync_scope,
     )
