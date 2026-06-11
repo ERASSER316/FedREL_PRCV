@@ -63,7 +63,7 @@ class FedRELBlock2(nn.Module):
         rep = F.relu(self.fc2(x))
         return rep
     
-class CNN_1_rep(nn.Module):
+class CNN_1_REL(nn.Module):
     def __init__(self, in_channels=3, n_kernels=16, out_dim=10, input_size=32):
         super().__init__()
         feat_size = calc_feat_size(input_size)
@@ -77,49 +77,7 @@ class CNN_1_rep(nn.Module):
         rep_500 = self.Block2(x)
         logits = self.fc3(rep_500)
         return logits, rep_500
-    
-"""
-Ablation for testing the FedRELBlock2
-"""
-class CNN_1_rep_onlyLinear(nn.Module):
-    def __init__(self, in_channels=3, n_kernels=16, out_dim=10, input_size=32):
-        super().__init__()
-        feat_size = calc_feat_size(input_size)
-        self.Block1 = nn.Identity()
-        self.conv1 = nn.Conv2d(in_channels, n_kernels, 5, padding=2)
-        self.pool = nn.MaxPool2d(2, 2)
-        self.conv2 = nn.Conv2d(n_kernels, 2* n_kernels, 5, padding=2)
-        self.pool = nn.MaxPool2d(2, 2)
-        self.Block2 = FedRELBlock2(in_features=2 * n_kernels * feat_size * feat_size)
-        self.fc3 = nn.Linear(500, out_dim)
 
-    def forward(self, x, m_rep_large=None):
-        x = self.pool(F.relu(self.conv1(x)))
-        x = self.pool(F.relu(self.conv2(x)))
-        x = x.view(x.shape[0], -1)
-        rep_500 = self.Block2(x)
-        logits = self.fc3(rep_500)
-        return logits, rep_500
-"""
-Ablation for testing the FedRELBlock1
-"""
-class CNN_1_rep_onlyConv(nn.Module):
-    def __init__(self, in_channels=3, n_kernels=16, out_dim=10, input_size=32):
-        super().__init__()
-        feat_size = calc_feat_size(input_size)
-        self.Block1 = FedRELBlock1(in_channels=in_channels, n_kernels=n_kernels)
-        self.Block2 = nn.Identity()
-        self.fc1 = nn.Linear(2* n_kernels * feat_size * feat_size, 2000)
-        self.fc2 = nn.Linear(2000, 500)
-        self.fc3 = nn.Linear(500, out_dim)
-
-    def forward(self, x, m_rep_large=None):
-        x = self.Block1(x)
-        x = x.view(x.shape[0], -1)
-        x = F.relu(self.fc1(x))
-        rep_500 = F.relu(self.fc2(x))
-        logits = self.fc3(rep_500)
-        return logits, rep_500
 
 class FederatedView(nn.Module):
     def __init__(self, **modules):
@@ -133,18 +91,13 @@ class FederatedView(nn.Module):
 def build_model_by_name(model_name, in_channels, n_kernels, out_dim, input_size):
     if model_name == "CNN_1":
         return CNN_1(in_channels=in_channels, n_kernels=n_kernels, out_dim=out_dim, input_size=input_size)
-    if model_name == "CNN_1_rep":
-        return CNN_1_rep(in_channels=in_channels, n_kernels=n_kernels, out_dim=out_dim, input_size=input_size)
-    if model_name == "CNN_1_rep_onlyLinear":
-        return CNN_1_rep_onlyLinear(in_channels=in_channels, n_kernels=n_kernels, out_dim=out_dim, input_size=input_size)
-    if model_name == "CNN_1_rep_onlyConv":
-        return CNN_1_rep_onlyConv(in_channels=in_channels, n_kernels=n_kernels, out_dim=out_dim, input_size=input_size)
+    if model_name == "CNN_1_REL":
+        return CNN_1_REL(in_channels=in_channels, n_kernels=n_kernels, out_dim=out_dim, input_size=input_size)
     raise ValueError(f"Unsupported model_name: {model_name}")
 
+
 def build_federated_view(model, model_name):
-    """Build the FL synchronization view.
-    model_name controls forward structure
-    """
+    """Build the FL synchronization view with the classifier head included."""
     if model_name == "CNN_1":
         return FederatedView(
             conv1=model.conv1,
@@ -153,20 +106,10 @@ def build_federated_view(model, model_name):
             fc2=model.fc2,
             fc3=model.fc3,
         )
-    if model_name == "CNN_1_rep":
+    if model_name == "CNN_1_REL":
         return FederatedView(
             Block1=model.Block1,
             Block2=model.Block2,
-            fc3=model.fc3,
-        )
-    if model_name == "CNN_1_rel_onlyLinear":
-        return FederatedView(
-            Block2=model.Block2,
-            fc3=model.fc3,
-        )
-    if model_name == "CNN_1_rel_onlyConv":
-        return FederatedView(
-            Block1=model.Block1,
             fc3=model.fc3,
         )
     raise ValueError(f"Unsupported model_name: {model_name}")
