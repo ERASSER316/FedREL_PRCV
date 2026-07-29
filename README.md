@@ -4,7 +4,7 @@
 ![Python](https://img.shields.io/badge/Python-3.9%2B-3776ab?logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/Framework-PyTorch-ee4c2c?logo=pytorch&logoColor=white)
 
-Official PyTorch implementation of **FedREL**, accepted by the **Chinese Conference on Pattern Recognition and Computer Vision (PRCV 2026)**.
+This paper has been accepted by the **Chinese Conference on Pattern Recognition and Computer Vision (PRCV 2026)**.
 
 > **FedREL: Federated Re-parameterization Equivalent Learning**
 >
