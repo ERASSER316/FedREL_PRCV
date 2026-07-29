@@ -132,7 +132,7 @@ The main arguments are:
 | `--data-name` | Dataset: `cifar10`, `cifar100` | `cifar100` |
 | `--num-nodes` | Number of simulated clients | `100` |
 | `--fraction` | Fraction of clients selected per round | `0.1` |
-| `--classes-per-node` | Number of major classes assigned to each client | 10 |
+| `--classes-per-node` | Number of major classes assigned to each client | `10` |
 | `--low-prob` | Non-IID partition control value | `0.4` |
 | `--num-steps` | Number of communication rounds | `500` |
 | `--epochs` | Number of local epochs | `10` |
