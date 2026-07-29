@@ -1,4 +1,3 @@
-Validated 177 lines
 # FedREL: Federated Re-parameterization Equivalent Learning
 
 ![PRCV 2026](https://img.shields.io/badge/PRCV-2026%20Accepted-2ea44f)
@@ -89,9 +88,7 @@ pip install torch torchvision numpy tqdm
 
 ## Data
 
-CIFAR-10, CIFAR-100, and MNIST are downloaded automatically by `torchvision` to the directory specified by `--data-path`.
-
-The code also includes a Tiny-ImageNet loader. It expects preprocessed pickle files named `train` and `test` in the data directory, each using CIFAR-style `data` and `fine_labels` fields.
+CIFAR-10, CIFAR-100 are downloaded automatically by `torchvision` to the directory specified by `--data-path`.
 
 ## Running Experiments
 
@@ -128,20 +125,6 @@ python -m experiments.FLHetero.FedREL \
   --gpu 0
 ```
 
-### FedAvg-Style CNN Baseline
-
-Use the same training pipeline with the conventional homogeneous CNN:
-
-```bash
-python -m experiments.FLHetero.FedREL \
-  --data-name cifar100 \
-  --data-path ./data \
-  --classes-per-node 10 \
-  --low-prob 0.1 \
-  --model-name CNN_1 \
-  --gpu 0
-```
-
 The main arguments are:
 
 | Argument | Description | Default |
@@ -160,19 +143,3 @@ The main arguments are:
 | `--save-path` | Directory for result files | `Results/FedREL` |
 
 Training writes the mean client test accuracy for each communication round to a CSV file. When training finishes successfully, the filename is prefixed with `Done_`.
-
-## Citation
-
-If this work is useful in your research, please cite:
-
-```bibtex
-@inproceedings{wang2026fedrel,
-  title     = {FedREL: Federated Re-parameterization Equivalent Learning},
-  author    = {Wang, Chunpeng},
-  booktitle = {Chinese Conference on Pattern Recognition and Computer Vision (PRCV)},
-  year      = {2026},
-  note      = {Accepted}
-}
-```
-
-The BibTeX entry will be updated when the final proceedings metadata becomes available.
