@@ -38,12 +38,12 @@ Experiments use 100 clients, a 10% client participation rate, 10 local epochs, S
 
 ### Test Accuracy under Severe Non-IID Settings
 
-| Dataset | Setting | FedAvg | FedREL |
+| Dataset | Setting (classes per client, $\alpha$) | FedAvg | FedREL |
 |---|---:|---:|---:|
-| CIFAR-10 | 2 classes/client, 0.1 | 88.55 ± 2.69 | **89.04 ± 2.20** |
-| CIFAR-10 | 2 classes/client, 0.4 | 87.70 ± 2.84 | **88.16 ± 2.28** |
-| CIFAR-100 | 10 classes/client, 0.1 | 63.51 ± 2.14 | **65.73 ± 2.39** |
-| CIFAR-100 | 10 classes/client, 0.4 | 62.27 ± 1.51 | **64.77 ± 1.67** |
+| CIFAR-10 | 2 , 0.1 | 88.55 ± 2.69 | **89.04 ± 2.20** |
+| CIFAR-10 | 2 , 0.4 | 87.70 ± 2.84 | **88.16 ± 2.28** |
+| CIFAR-100 | 10 , 0.1 | 63.51 ± 2.14 | **65.73 ± 2.39** |
+| CIFAR-100 | 10 , 0.4 | 62.27 ± 1.51 | **64.77 ± 1.67** |
 
 At 60% accuracy on CIFAR-100 with 10 classes per client and a non-IID control value of 0.1, FedREL requires **51.21 GiB** of cumulative communication, compared with **110.78 GiB** for FedAvg. FedREL is also the only evaluated method to reach 70% accuracy in this setting.
 
@@ -129,10 +129,10 @@ The main arguments are:
 
 | Argument | Description | Default |
 |---|---|---:|
-| `--data-name` | Dataset: `cifar10`, `cifar100`, `tiny-imagenet`, or `mnist` | `cifar100` |
+| `--data-name` | Dataset: `cifar10`, `cifar100` | `cifar100` |
 | `--num-nodes` | Number of simulated clients | `100` |
 | `--fraction` | Fraction of clients selected per round | `0.1` |
-| `--classes-per-node` | Number of major classes assigned to each client | Dataset-specific |
+| `--classes-per-node` | Number of major classes assigned to each client | 10 |
 | `--low-prob` | Non-IID partition control value | `0.4` |
 | `--num-steps` | Number of communication rounds | `500` |
 | `--epochs` | Number of local epochs | `10` |
